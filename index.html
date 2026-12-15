@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="Real-time weather, forecasts, and historical trends in one clear dashboard.">
+    <title>Weather Analytics — Skywatch</title>
+    <link rel="preconnect" href="https://api.open-meteo.com">
+    <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Skywatch home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>skywatch<span class="brand-period">.</span></span>
+        </a>
+        <div class="side-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Dashboard sections">
+          <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+          <a class="nav-link" href="#forecast"><span class="nav-icon">◷</span> Forecast</a>
+          <a class="nav-link" href="#history"><span class="nav-icon">▥</span> History</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="source-card">
+            <span class="source-icon">✦</span>
+            <div><strong>Powered by Open-Meteo</strong><small>Reliable, open weather data</small></div>
+          </div>
+          <div class="profile">
+            <span class="avatar">S</span>
+            <span><strong>Skywatch</strong><small>Personal dashboard</small></span>
+            <span class="profile-dots">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">YOUR WEATHER, IN FOCUS</div>
+            <h1>Weather overview</h1>
+          </div>
+          <div class="topbar-actions">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="city-search" type="search" placeholder="Search a city..." aria-label="Search a city" autocomplete="off">
+              <kbd>↵</kbd>
+              <div id="search-results" class="search-results" role="listbox" aria-label="City search results" hidden></div>
+            </div>
+            <button id="location-button" class="icon-button" type="button" aria-label="Use my location" title="Use my location">⌖</button>
+            <button id="refresh-button" class="icon-button refresh-button" type="button" aria-label="Refresh weather" title="Refresh">↻</button>
+          </div>
+        </header>
+
+        <div id="status-message" class="status-message" role="status" hidden></div>
+
+        <section class="hero-card" aria-label="Current weather">
+          <div class="hero-copy">
+            <div class="location-line"><span class="pin">●</span><span id="current-location">London, United Kingdom</span><span class="live-pill"><i></i> LIVE</span></div>
+            <p id="current-date" class="hero-date">Loading local time...</p>
+            <div class="temperature-row"><span id="current-temperature" class="temperature">--°</span><span id="current-condition" class="condition">Loading conditions</span></div>
+            <div class="feels-like">Feels like <strong id="feels-like">--°</strong></div>
+            <div class="hero-divider"></div>
+            <div class="sun-times">
+              <div><span class="sun-symbol sunrise">↗</span><span><small>Sunrise</small><strong id="sunrise">--:--</strong></span></div>
+              <div><span class="sun-symbol sunset">↘</span><span><small>Sunset</small><strong id="sunset">--:--</strong></span></div>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="sun-glow"></div><div class="sun-disc"></div>
+            <div class="cloud cloud-back"></div><div class="cloud cloud-front"></div>
+            <div class="art-hill hill-one"></div><div class="art-hill hill-two"></div>
+          </div>
+          <div class="hero-footer"><span class="updated-dot"></span><span id="updated-at">Connecting to live weather...</span><span class="api-label">OPEN-METEO DATA</span></div>
+        </section>
+
+        <section class="metric-grid" aria-label="Current weather details">
+          <article class="metric-card"><div class="metric-top"><span>Humidity</span><span class="metric-icon blue">◌</span></div><div class="metric-value"><strong id="humidity">--</strong><small>%</small></div><div class="metric-foot"><span class="metric-note">Relative humidity</span><span id="humidity-note" class="metric-trend">—</span></div><div class="meter"><i id="humidity-meter"></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Wind speed</span><span class="metric-icon purple">≋</span></div><div class="metric-value"><strong id="wind-speed">--</strong><small>km/h</small></div><div class="metric-foot"><span class="metric-note">Direction</span><span id="wind-direction" class="metric-trend">—</span></div><div class="meter"><i id="wind-meter"></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>Precipitation</span><span class="metric-icon aqua">⌁</span></div><div class="metric-value"><strong id="precipitation">--</strong><small>mm</small></div><div class="metric-foot"><span class="metric-note">Today's total</span><span id="precip-note" class="metric-trend">—</span></div><div class="meter"><i id="precip-meter"></i></div></article>
+          <article class="metric-card"><div class="metric-top"><span>UV index</span><span class="metric-icon orange">☼</span></div><div class="metric-value"><strong id="uv-index">--</strong><small id="uv-label">—</small></div><div class="metric-foot"><span class="metric-note">Peak today</span><span id="uv-note" class="metric-trend">—</span></div><div class="meter"><i id="uv-meter"></i></div></article>
+        </section>
+
+        <section class="panel forecast-panel" id="forecast">
+          <div class="section-heading">
+            <div><div class="eyebrow">THE WEEK AHEAD</div><h2>7-day forecast</h2></div>
+            <div class="forecast-key"><span><i class="key-high"></i> High</span><span><i class="key-low"></i> Low</span></div>
+          </div>
+          <div id="forecast-list" class="forecast-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel history-panel" id="history">
+          <div class="section-heading history-heading">
+            <div><div class="eyebrow">WEATHER PATTERNS</div><h2>Recent history</h2></div>
+            <span id="history-range" class="range-pill">Previous 7 days</span>
+          </div>
+          <div class="history-summary"><span class="history-swatch"></span><span>Daily average temperature</span><span id="history-summary" class="history-insight">Loading historical trends...</span></div>
+          <div id="history-chart" class="history-chart" aria-label="Average temperature over the previous seven days"></div>
+        </section>
+
+        <footer class="page-footer"><span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></span><span id="footer-coordinates">—</span><span>Built for a clearer forecast <span class="footer-star">✳</span></span></footer>
+      </main>
+    </div>
+  </body>
+</html>
