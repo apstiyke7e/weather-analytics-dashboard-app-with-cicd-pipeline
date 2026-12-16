@@ -15,14 +15,20 @@ Then visit [http://localhost:8080](http://localhost:8080). The app requests loca
 
 ## Docker Hub publishing
 
-The GitHub Actions workflow at `.github/workflows/docker-publish.yml` builds the image on pull requests and publishes it to `apstiyke72/weather-analytics-dashboard-app-with-cicd-pipeline` on pushes to `main` and version tags.
+The GitHub Actions workflow at `.github/workflows/docker-publish.yml` runs unit, container integration, and Trivy security scans on pull requests and pushes. Successful pushes publish the image to `apstiyke72/weather-analytics-dashboard-app-with-cicd-pipeline`; pushes to `main` also deploy that exact commit image to EC2 over SSH.
 
 In the repository's **Settings → Secrets and variables → Actions**, add:
 
 - `DOCKERHUB_USERNAME`: your Docker Hub username (`apstiyke72`)
 - `DOCKERHUB_TOKEN`: a Docker Hub access token with permission to push the image
+- `EC2_HOST`: the EC2 instance's public DNS name or IP address
+- `EC2_USER`: the SSH user on the instance (for example, `ubuntu` or `ec2-user`)
+- `EC2_SSH_KEY`: the private SSH key authorized for that instance
+- `EC2_KNOWN_HOSTS`: the instance's verified SSH host-key line(s), obtained and verified out of band
 
-After a successful publish, run the image with:
+The EC2 instance must have Docker installed, allow the configured SSH user to run Docker, and allow inbound HTTP traffic on port 80. The deploy job runs only for pushes to `main`; pull requests and version tags do not deploy.
+
+After a successful publish, you can also run the image with:
 
 ```sh
 docker pull apstiyke72/weather-analytics-dashboard-app-with-cicd-pipeline:latest
