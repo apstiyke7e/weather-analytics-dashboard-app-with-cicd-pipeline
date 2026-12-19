@@ -34,7 +34,7 @@ jobs:
 
       - name: Run container integration tests
         run: |
-          docker run --detach --rm --name weather-dashboard-test --publish 127.0.0.1:8080:80 weather-dashboard:test
+          docker run --detach --rm --name weather-dashboard-test --publish 127.0.0.1:8080:8080 weather-dashboard:test
           trap 'docker stop weather-dashboard-test >/dev/null 2>&1 || true' EXIT
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8080/ >/dev/null; then
@@ -133,5 +133,5 @@ jobs:
           if docker container inspect weather-dashboard >/dev/null 2>&1; then
             docker rm -f weather-dashboard
           fi
-          docker run --detach --name weather-dashboard --restart unless-stopped --publish 80:80 "$image"
+          docker run --detach --name weather-dashboard --restart unless-stopped --publish 80:8080 "$image"
           REMOTE
